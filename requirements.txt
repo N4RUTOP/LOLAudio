@@ -1,0 +1,6 @@
+PySide6>=6.6
+requests>=2.31
+zstandard>=0.22
+xxhash>=3.4
+blake3>=0.4
+psutil>=5.9
