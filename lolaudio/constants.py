@@ -18,12 +18,31 @@ class Language:
     lcu_region: str           # 获取 Riot 客户端清单时优先使用的大区
 
 
+def _lang(code: str, name: str, native: str, region: str) -> Language:
+    """普通语言：选人语音在 <语言>-assets.wad 的同名目录中，需从 Riot 官方下载。"""
+    return Language(code, name, native, (code.lower(),), (f"{code}-assets.wad",), False, region)
+
+
 LANGUAGES: dict[str, Language] = {
-    "ko_KR": Language("ko_KR", "韩语", "한국어", ("ko_kr",), ("ko_KR-assets.wad",), False, "KR"),
-    "ja_JP": Language("ja_JP", "日语", "日本語", ("ja_jp",), ("ja_JP-assets.wad",), False, "JP"),
+    "ko_KR": _lang("ko_KR", "韩语", "한국어", "KR"),
+    "ja_JP": _lang("ja_JP", "日语", "日本語", "JP"),
     # 英语选人语音在 default 目录（default-assets2.wad），国服客户端本身就带有
     "en_US": Language("en_US", "英语", "English", ("default", "en_us"),
                       ("default-assets2.wad", "default-assets.wad"), True, "NA"),
+    # 台服配音；Riot 客户端中没有台配选人语音，该部分会自动跳过
+    "zh_TW": _lang("zh_TW", "台配中文", "繁體中文", "NA"),
+    "de_DE": _lang("de_DE", "德语", "Deutsch", "EUW"),
+    "fr_FR": _lang("fr_FR", "法语", "Français", "EUW"),
+    "es_ES": _lang("es_ES", "西班牙语", "Español (ES)", "EUW"),
+    "es_MX": _lang("es_MX", "拉美西语", "Español (LATAM)", "NA"),
+    "it_IT": _lang("it_IT", "意大利语", "Italiano", "EUW"),
+    "pt_BR": _lang("pt_BR", "巴西葡语", "Português", "BR"),
+    "ru_RU": _lang("ru_RU", "俄语", "Русский", "RU"),
+    "pl_PL": _lang("pl_PL", "波兰语", "Polski", "EUW"),
+    "tr_TR": _lang("tr_TR", "土耳其语", "Türkçe", "TR"),
+    # 泰语、越南语同样没有官方选人语音，该部分会自动跳过
+    "th_TH": _lang("th_TH", "泰语", "ภาษาไทย", "NA"),
+    "vi_VN": _lang("vi_VN", "越南语", "Tiếng Việt", "NA"),
 }
 
 # ---- Riot 官方接口 ----

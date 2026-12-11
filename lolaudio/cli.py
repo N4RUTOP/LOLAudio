@@ -56,7 +56,7 @@ def main(argv: list[str]) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name, help_text in (("apply", "替换语音"), ("check", "检查是否需要更新（不下载）")):
         p = sub.add_parser(name, help=help_text)
-        p.add_argument("lang", choices=list(LANGUAGES), help="ko_KR 韩语 / ja_JP 日语 / en_US 英语")
+        p.add_argument("lang", choices=list(LANGUAGES), help=" / ".join(f"{c} {L.name}" for c, L in LANGUAGES.items()))
         p.add_argument("--no-champions", action="store_true", help="不替换英雄语音")
         p.add_argument("--no-maps", action="store_true", help="不替换播报员 / 地图语音")
         p.add_argument("--no-lcu", action="store_true", help="不替换客户端选人语音")

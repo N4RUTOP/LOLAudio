@@ -6,4 +6,4 @@
 
 APP_NAME = "LOLAudio"
 APP_TITLE = "LOL 国服语音替换工具"
-__version__ = "1.0.0"
+__version__ = "1.1.0"

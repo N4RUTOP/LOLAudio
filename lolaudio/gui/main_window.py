@@ -10,7 +10,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QFileDialog, QFrame, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox,
-                               QPlainTextEdit, QProgressBar, QPushButton, QSizePolicy, QSystemTrayIcon,
+                               QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon,
                                QVBoxLayout, QWidget)
 
 from .. import APP_TITLE, __version__, autostart
@@ -23,6 +23,7 @@ from .workers import QtLogHandler, TaskThread
 log = logging.getLogger(__name__)
 
 AUTO_RETRY_SECONDS = 30 * 60
+LANG_COLUMNS = 4
 LEVEL_COLORS = {logging.WARNING: "#E3B341", logging.ERROR: "#F07178", logging.CRITICAL: "#F07178"}
 
 
@@ -53,7 +54,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle(f"{APP_TITLE}  v{__version__}")
         self.setWindowIcon(app_icon())
-        self.resize(900, 780)
+        self.resize(900, 860)
         self.setMinimumSize(780, 660)
         self._build_ui()
         self._build_tray()
@@ -67,7 +68,11 @@ class MainWindow(QMainWindow):
     # ================================================================ 界面
     def _build_ui(self) -> None:
         central = QWidget(objectName="central")
-        self.setCentralWidget(central)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(central)
+        self.setCentralWidget(scroll)
         root = QVBoxLayout(central)
         root.setContentsMargins(18, 16, 18, 14)
         root.setSpacing(12)
@@ -89,7 +94,7 @@ class MainWindow(QMainWindow):
         col = QVBoxLayout()
         col.setSpacing(2)
         col.addWidget(QLabel(APP_TITLE, objectName="appTitle"))
-        col.addWidget(QLabel("把英雄、播报员与选人语音换成韩语 / 日语 / 英语原声，文字界面保持中文",
+        col.addWidget(QLabel("把英雄、播报员与选人语音换成韩语 / 日语 / 英语等原声，文字界面保持中文",
                              objectName="appSubtitle"))
         lay.addLayout(col, 1)
         lay.addWidget(QLabel(f"v{__version__}", objectName="muted"), 0, Qt.AlignmentFlag.AlignTop)
@@ -115,21 +120,28 @@ class MainWindow(QMainWindow):
 
     def _build_voice_card(self) -> QFrame:
         frame, lay = _card()
+        lay.setSpacing(16)
         lay.addWidget(_title("选择语音"))
         grid = QGridLayout()
-        grid.setHorizontalSpacing(10)
+        grid.setHorizontalSpacing(14)
+        grid.setVerticalSpacing(12)
+        for column in range(LANG_COLUMNS):
+            grid.setColumnStretch(column, 1)
         self.lang_group = QButtonGroup(self)
         self.lang_group.setExclusive(True)
         self.lang_buttons: dict[str, QPushButton] = {}
         for i, (code, lang) in enumerate(LANGUAGES.items()):
-            btn = QPushButton(f"{lang.name}\n{lang.native}", objectName="lang")
+            btn = QPushButton(f"{lang.name}\n{lang.native}", frame, objectName="lang")
+            btn.ensurePolished()
             btn.setCheckable(True)
+            # 多行文字的默认最小宽度偏大，由等宽网格分配实际宽度。
+            btn.setMinimumWidth(1)
             btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             btn.setChecked(code == self.config.language)
             btn.clicked.connect(lambda _=False, c=code: self.on_language(c))
             self.lang_group.addButton(btn)
             self.lang_buttons[code] = btn
-            grid.addWidget(btn, 0, i)
+            grid.addWidget(btn, i // LANG_COLUMNS, i % LANG_COLUMNS)
         lay.addLayout(grid)
 
         row = QHBoxLayout()
