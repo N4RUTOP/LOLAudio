@@ -18,9 +18,17 @@ def _attach_console() -> None:
     """打包成窗口程序后，从命令行调用时把输出接到父控制台。"""
     if getattr(sys, "frozen", False) and sys.platform == "win32":
         import ctypes
+        import os
         if ctypes.windll.kernel32.AttachConsole(-1):
             sys.stdout = open("CONOUT$", "w", encoding="utf-8", buffering=1)
             sys.stderr = sys.stdout
+        # 单文件启动器可能继承重定向输出；其默认编码不一定支持中文。
+        for name in ("stdout", "stderr"):
+            stream = getattr(sys, name)
+            if stream is None:
+                setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
+            elif hasattr(stream, "reconfigure"):
+                stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 def main() -> int:
